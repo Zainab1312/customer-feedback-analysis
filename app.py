@@ -73,25 +73,25 @@ def analyze_text(text):
     except LangDetectException:
         language_code = "en"
 
-words = re.findall(r"\b[A-Z][a-z]+\b", text)
+    words = re.findall(r"\b[A-Z][a-z]+\b", text)
 
-excluded_words = {
-    "The", "A", "An", "I", "It", "This", "That",
-    "These", "Those", "Excellent", "Great", "Good",
-    "Very", "Happy", "Friendly", "Helpful", "Fast"
-}
+    excluded_words = {
+        "The", "A", "An", "I", "It", "This", "That",
+        "These", "Those", "Excellent", "Great", "Good",
+        "Very", "Happy", "Friendly", "Helpful", "Fast"
+    }
 
-entities = []
+    entities = []
 
-for word in words:
-    if word not in excluded_words:
-        entities.append({
-            "text": word,
-            "type": "POSSIBLE_NAME",
-            "score": 0.5
-        })
+    for word in words:
+        if word not in excluded_words:
+            entities.append({
+                "text": word,
+                "type": "POSSIBLE_NAME",
+                "score": 0.5
+            })
 
-entities = entities[:5]
+    entities = entities[:5]
 
     return {
         "sentiment": sentiment,
@@ -102,7 +102,7 @@ entities = entities[:5]
             "mixed": 0.0
         },
         "key_phrases": key_phrases,
-        "entities": entities[:5],
+        "entities": entities,
         "language": {
             "language_code": language_code,
             "score": 1.0
