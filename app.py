@@ -73,17 +73,25 @@ def analyze_text(text):
     except LangDetectException:
         language_code = "en"
 
-    words = text.split()
-    entities = []
+words = re.findall(r"\b[A-Z][a-z]+\b", text)
 
-    for word in words:
-        cleaned = word.strip(".,!?;:\"'()")
-        if len(cleaned) > 1 and cleaned.istitle():
-            entities.append({
-                "text": cleaned,
-                "type": "POSSIBLE_NAME",
-                "score": 0.5
-            })
+excluded_words = {
+    "The", "A", "An", "I", "It", "This", "That",
+    "These", "Those", "Excellent", "Great", "Good",
+    "Very", "Happy", "Friendly", "Helpful", "Fast"
+}
+
+entities = []
+
+for word in words:
+    if word not in excluded_words:
+        entities.append({
+            "text": word,
+            "type": "POSSIBLE_NAME",
+            "score": 0.5
+        })
+
+entities = entities[:5]
 
     return {
         "sentiment": sentiment,
@@ -213,7 +221,7 @@ def get_analytics():
                 avg_scores[key] += scores.get(key, 0)
 
             metadata = item["metadata"] or {}
-            category = metadata.get("category", "uncategorized")
+            category = metadata.get("category") or "uncategorized"
             category_breakdown.setdefault(
                 category,
                 {"POSITIVE": 0, "NEGATIVE": 0, "NEUTRAL": 0, "MIXED": 0}
