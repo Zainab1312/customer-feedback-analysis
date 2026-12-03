@@ -5,9 +5,9 @@
 
 // Configuration
 const CONFIG = {
-  API_ENDPOINT: "YOUR_API_GATEWAY_URL_HERE",
-  USE_MOCK_DATA: true, // Set to false when API is deployed
-  TIMEOUT: 30000, // 30 seconds
+  API_ENDPOINT: "/api",
+  USE_MOCK_DATA: false,
+  TIMEOUT: 30000,
 };
 
 /**
@@ -15,25 +15,22 @@ const CONFIG = {
  * @param {Object} data - Feedback data
  * @returns {Promise<Object>} Analysis results
  */
-export async function analyzeFeedback(data) {
-  if (CONFIG.USE_MOCK_DATA) {
-    return generateMockAnalysis(data.feedback);
-  }
 
+export async function analyzeFeedback(data) {
   try {
-    const response = await fetchWithTimeout(CONFIG.API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        operation: "analyze_feedback",
-        ...data,
-      }),
-    });
+    const response = await fetchWithTimeout(
+      `${CONFIG.API_ENDPOINT}/analyze`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      }
+    );
 
     if (!response.ok) {
-      throw new Error(`API request failed with status ${response.status}`);
+      throw new Error(`API request failed: ${response.status}`);
     }
 
     return await response.json();
@@ -43,30 +40,20 @@ export async function analyzeFeedback(data) {
   }
 }
 
-/**
- * Get analytics data
- * @param {number} limit - Maximum number of items to retrieve
- * @returns {Promise<Object>} Analytics data
- */
 export async function getAnalytics(limit = 50) {
-  if (CONFIG.USE_MOCK_DATA) {
-    return generateMockAnalytics();
-  }
-
   try {
-    const response = await fetchWithTimeout(CONFIG.API_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        operation: "get_analytics",
-        limit: limit,
-      }),
-    });
+    const response = await fetchWithTimeout(
+      `${CONFIG.API_ENDPOINT}/analytics?limit=${limit}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
 
     if (!response.ok) {
-      throw new Error(`API request failed with status ${response.status}`);
+      throw new Error(`API request failed: ${response.status}`);
     }
 
     return await response.json();
